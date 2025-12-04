@@ -1,0 +1,24 @@
+image: sbtscala/scala-sbt:eclipse-temurin-21.0.5_11_1.10.7_3.3.5
+
+stages:
+  - stylecheck
+  - build
+  - test
+
+check style and formatting:
+  stage: stylecheck
+  script:
+    # Ensure that the pipeline fails fast if there are issues with the
+    # style or formatting
+    - sbt Compile/clean Compile/scalafmt Test/scalafmt
+    - git diff --exit-code || (echo "ERROR Code formatting check failed, see differences above. Run sbt scalafmt test:scalafmt before pushing."; false)
+
+build-job:
+  stage: build
+  script:
+    - sbt Compile/clean Compile/compile Test/compile
+
+test:
+  script:
+    # Execute your project's tests
+    - sbt Test/test

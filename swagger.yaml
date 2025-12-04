@@ -1,0 +1,569 @@
+openapi: 3.0.1
+info:
+  title: Self-Configurator API
+  description: __aerOS__ _self-configurator_ module API
+  version: 1.0.5
+servers:
+  - url: /
+tags:
+  - name: Requirements
+    description: Configuration requirements management end-points
+  - name: Reaction
+    description: Reaction management end-points
+paths:
+  /v1/reaction-model:
+    post:
+      tags:
+        - Reaction
+      summary: Upload new reaction model
+      requestBody:
+        description: Reaction model specification
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReactionModel'
+        required: true
+      responses:
+        200:
+          description: Reaction model uploaded successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReactionModelUploadResponse'
+  /v1/reaction-model/{reaModelId}:
+    delete:
+      tags:
+        - Reaction
+      summary: Delete reaction model by ID
+      parameters:
+        - name: reaModelId
+          in: path
+          description: ID of the reaction model to be deleted
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Reaction model successfuly deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReactionModelDeleteResponse'
+  /v1/requirements-model:
+    post:
+      tags:
+        - Requirements
+      summary: Upload new requirements model
+      requestBody:
+        description: Requirements model specification
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RequirementsModel'
+        required: true
+      responses:
+        200:
+          description: Requirements model uploaded successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequirementsModelUploadResponse'
+  /v1/requirements-model/{reqModelId}:
+    delete:
+      tags:
+        - Requirements
+      summary: Delete requirements model with a give ID
+      parameters:
+        - name: reqModelId
+          in: path
+          description: ID of the requirements model to be deleted
+          required: true
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        200:
+          description: Requirements model successfuly deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequirementsModelDeleteResponse'
+  /v1/requirements/enable-auto:
+    post:
+      tags:
+        - Requirements
+      summary: Enable auto mode
+      requestBody:
+        content:
+          application/json: {}
+      responses:
+        200:
+          description: Auto requirements mode successfuly enabled
+  /v1/requirements/disable-auto:
+    post:
+      tags:
+        - Requirements
+      summary: Disable auto mode
+      requestBody:
+        content:
+          application/json: {}
+      responses:
+        200:
+          description: Auto requirements mode successfuly disabled
+components:
+  schemas:
+    ReactionModelUploadResponse:
+      required:
+        - message
+        - info
+      properties:
+        message:
+          type: string
+          description: Confirmation of successfull reaction model upload
+        info:
+          $ref: '#/components/schemas/ReactionId'
+    ReactionModelDeleteResponse:
+      required:
+        - message
+        - info
+      properties:
+        message:
+          type: string
+          description: Confirmation of successfull reaction model removal
+        info:
+          $ref: '#/components/schemas/ReactionId'
+    RequirementsModelUploadResponse:
+      required:
+        - message
+        - info
+      properties:
+        message:
+          type: string
+          description: Confirmation of successfull reaction model upload
+        info:
+          $ref: '#/components/schemas/RequirementsId'
+    RequirementsModelDeleteResponse:
+      required:
+        - message
+        - info
+      properties:
+        message:
+          type: string
+          description: Confirmation of successfull requirements model removal
+        info:
+          $ref: '#/components/schemas/RequirementsId'
+    ReactionId:
+      type: string
+      minLength: 1
+      description: Reaction model identifier
+    RequirementsId:
+      required:
+        - id
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 1
+          description: Requirements model identifier
+    ReactionModel:
+      required:
+        - reactionId
+        - filterExpression
+        - action
+      type: object
+      properties:
+        reactionId:
+          $ref: '#/components/schemas/ReactionId'
+        filterExpression:
+          $ref: '#/components/schemas/FilterExpression'
+        action:
+          $ref: '#/components/schemas/ReactionAction'
+    FilterExpression:
+      type: object
+      description: Filtering expression
+      oneOf:
+        - type: object
+          required:
+            - resourceIsAvailable
+          properties:
+            resourceIsAvailable:
+              $ref: '#/components/schemas/ResourceIsAvailable'
+        - type: object
+          required:
+            - resourceIsNoLongerAvailable
+          properties:
+            resourceIsNoLongerAvailable:
+              $ref: '#/components/schemas/ResourceIsNoLongerAvailable'
+        - type: object
+          required:
+            - resourceWithLabelIsAvailable
+          properties:
+            resourceWithLabelIsAvailable:
+              $ref: '#/components/schemas/ResourceWithLabelIsAvailable'
+        - type: object
+          required:
+            - resourceWithLabelIsNoLongerAvailable
+          properties:
+            resourceWithLabelIsNoLongerAvailable:
+              $ref: '#/components/schemas/ResourceWithLabelIsNoLongerAvailable'
+        - type: object
+          required:
+            - anyEvent
+          properties:
+            anyEvent:
+              $ref: '#/components/schemas/AnyEvent'
+        - type: object
+          required:
+            - customMessageContent
+          properties:
+            customMessageContent:
+              $ref: '#/components/schemas/CustomMessageContent'
+    ResourceIsAvailable:
+      required:
+        - id
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/ConfigElementId'
+    ResourceIsNoLongerAvailable:
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/ConfigElementId'
+    ResourceWithLabelIsAvailable:
+      type: object
+      properties:
+        labelKey:
+          $ref: '#/components/schemas/LabelKey'
+        labelValue:
+          $ref: '#/components/schemas/LabelValue'
+    ResourceWithLabelIsNoLongerAvailable:
+      type: object
+      properties:
+        labelKey:
+          $ref: '#/components/schemas/LabelKey'
+        labelValue:
+          $ref: '#/components/schemas/LabelValue'
+    AnyEvent:
+      type: object
+      description: Any event filters through
+    CustomMessageContent:
+      type: object
+      properties:
+        content:
+          type: string
+    ConfigElementId:
+      type: string
+      minLength: 1
+      description: Configuration element ID
+    ReactionAction:
+      type: object
+      description: Reaction for an action
+      oneOf:
+        - $ref: '#/components/schemas/SendSimpleKafkaMessage'
+        - $ref: '#/components/schemas/ReplaceConfiguration'
+        - $ref: '#/components/schemas/UpsertConfiguration'
+        - $ref: '#/components/schemas/ConditionalAction'
+        - $ref: '#/components/schemas/KeepHighestWeightFunctionalities'
+        - $ref: '#/components/schemas/NoAction'
+    SendSimpleKafkaMessage:
+      type: object
+      description: Simple Kafka message
+      properties:
+        topic:
+          type: string
+          minLength: 1
+          description: Kafka topic name
+        message:
+          type: string
+          description: Kafka message content
+    ReplaceConfiguration:
+      type: object
+      properties:
+        requirements:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            description: Nonempty set of requirement models
+            $ref: '#/components/schemas/RequirementsModel'
+    UpsertConfiguration:
+      type: object
+      properties:
+        requirements:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            description: Nonempty set of requirement models
+            $ref: '#/components/schemas/RequirementsModel'
+        removeDangling:
+          type: boolean
+          description: Specifies if removal of dangling xxx is required
+    ConditionalAction:
+      type: object
+      properties:
+        conditionalCheck:
+          $ref: '#/components/schemas/Condition'
+        action:
+          $ref: '#/components/schemas/ReactionAction'
+        fallback:
+          $ref: '#/components/schemas/ReactionAction'
+    KeepHighestWeightFunctionalities:
+      type: object
+      description: Keep functionalities with highest weights
+      content:
+        application/json: {}
+    Condition:
+      oneOf:
+        # General Conditions
+        - $ref: '#/components/schemas/NotCondition'
+        - $ref: '#/components/schemas/AndCondition'
+        - $ref: '#/components/schemas/OrCondition'
+        # RequirementsModel Conditions
+        - $ref: '#/components/schemas/ContainsRequirements'
+        - $ref: '#/components/schemas/ContainsRequirementWithId'
+        - $ref: '#/components/schemas/ContainsRequirementsWithLabels'
+        # Resource Conditions
+        - $ref: '#/components/schemas/ContainsResources'
+        - $ref: '#/components/schemas/ContainsResourceWithId'
+        - $ref: '#/components/schemas/ContainsResourceWithLabels'
+        # CheckableMessageConditions
+        - $ref: '#/components/schemas/MessageContainsResource'
+        - $ref: '#/components/schemas/MessageContainsResourceWithEvent'
+    ResourceCondition:
+      oneOf:
+        - $ref: '#/components/schemas/ContainsResources'
+        - $ref: '#/components/schemas/ContainsResourceWithId'
+        - $ref: '#/components/schemas/ContainsResourceWithLabels'
+    Resource:
+      type: object
+      required:
+        - id
+        - labels
+      properties:
+        id:
+          $ref: '#/components/schemas/ConfigElementId'
+        labels:
+          $ref: '#/components/schemas/LabelMap'
+    # General Conditions
+    NotCondition:
+      type: object
+      required:
+        - condition
+      properties:
+        condition:
+          $ref: '#/components/schemas/Condition'
+    AndCondition:
+      type: object
+      required:
+        - conditions
+      properties:
+        conditions:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/Condition'
+    OrCondition:
+      type: object
+      required:
+        - conditions
+      properties:
+        conditions:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/Condition'
+    # RequirementsModel Conditions
+    ContainsRequirements:
+      type: object
+      required:
+        - requirements
+        - fullMatch
+      properties:
+        requirements:
+          type: array
+          minItem: 1
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/RequirementsModel'
+        fullMatch:
+          type: boolean
+    ContainsRequirementWithId:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          $ref: '#/components/schemas/ConfigElementId'
+    ContainsRequirementsWithLabels:
+      type: object
+      required:
+        - labels
+        - fullMatch
+      properties:
+        labels:
+          $ref: '#/components/schemas/LabelMap'
+        fullMatch:
+          type: boolean
+    ContainsRequirementsWithWeight:
+      type: object
+      required:
+        - weight
+      properties:
+        weight:
+          $ref: '#/components/schemas/FunctionalityWeight'
+    ContainsRequirementsWithRequirements:
+      type: object
+      required:
+        - requirements
+        - fullMatch
+      properties:
+        requirements:
+          type: array
+          minItem: 1
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/FunctionalityRequirement'
+        fullMatch:
+          type: boolean
+    # Resource Conditions
+    ContainsResources:
+      type: object
+      required:
+        - resources
+        - fullMatch
+      properties:
+        resources:
+          type: array
+          minItem: 1
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/Resource'
+        fullMatch:
+          type: boolean
+    ContainsResourceWithId:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          $ref: '#/components/schemas/ConfigElementId'
+    ContainsResourceWithLabels:
+      type: object
+      required:
+        - labels
+        - fullMatch
+      properties:
+        labels:
+          $ref: '#/components/schemas/LabelMap'
+        fullMatch:
+          type: boolean
+    # CheckableMessageConditions
+    MessageContainsResource:
+      type: object
+      required:
+        - condition
+      properties:
+        condition:
+          $ref: '#/components/schemas/ResourceCondition'
+    MessageContainsResourceWithEvent:
+      type: object
+      required:
+        - condition
+        - event
+      properties:
+        condition:
+          $ref: '#/components/schemas/ResourceCondition'
+        event:
+          $ref: '#/components/schemas/CheckableMessageEvent'
+    CheckableMessageEvent:
+      type: object
+      oneOf:
+        - $ref: '#/components/schemas/Available'
+        - $ref: '#/components/schemas/NotAvailable'
+    Available:
+      type: object
+      description: Available
+      content:
+        application/json: { }
+    NotAvailable:
+      type: object
+      description: Not available
+      content:
+        application/json: { }
+    NoAction:
+      type: object
+      description: No action should be performed
+    RequirementsModel:
+      type: object
+      required:
+        - id
+        - labels
+        - requirements
+        - weight
+      properties:
+        id:
+          $ref: '#/components/schemas/ConfigElementId'
+        labels:
+          $ref: '#/components/schemas/LabelMap'
+        requirements:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            description: Nonempty set of functionality requirements
+            $ref: '#/components/schemas/FunctionalityRequirement'
+        weight:
+          $ref: '#/components/schemas/FunctionalityWeight'
+    LabelMap:
+      type: object
+      additionalProperties:
+        $ref: '#/components/schemas/LabelValue'
+    FunctionalityRequirement:
+      type: object
+      oneOf:
+        - $ref: '#/components/schemas/IdBasedRequirement'
+        - $ref: '#/components/schemas/LabelBasedRequirement'
+    IdBasedRequirement:
+      type: object
+      required:
+        - id
+        - exclusive
+      properties:
+        id:
+          $ref: '#/components/schemas/ConfigElementId'
+        exclusive:
+          type: boolean
+          description: Specifies if the functionality is requested exclusively
+    LabelBasedRequirement:
+      type: object
+      required:
+        - label
+        - labelValue
+        - count
+        - exclusive
+      properties:
+        label:
+          $ref: '#/components/schemas/LabelKey'
+        labelValue:
+          $ref: '#/components/schemas/LabelValue'
+        count:
+          type: integer
+          minimum: 0
+        exclusive:
+          type: boolean
+          description: Specifies if the functionality is requested exclusively
+    FunctionalityWeight:
+      type: number
+      description: Functionality weight
+      exclusiveMinimum: 0
+    LabelKey:
+      type: string
+      minLength: 1
+#      pattern: ^[a-zA-Z][a-zA-Z0-9_\-]*$
+      description: Label key
+    LabelValue:
+      type: string
+      minLength: 1
+      description: Label value
